@@ -107,26 +107,28 @@ export const AutocompleteInput = <T, C>({
   }, [highlightedSelection]);
 
   return (
-    <div className="relative w-full px-2 max-w-lg" ref={ref}>
+    <div className="relative mx-auto w-full max-w-2xl" ref={ref}>
       <div className="relative w-full">
         <input
-          className="text-black text-base p-2 rounded min-w-full pr-20"
+          className="h-14 w-full rounded-2xl border border-white/10 bg-slate-900/80 px-5 pr-24 text-base text-white shadow-xl shadow-black/20 outline-none transition placeholder:text-slate-500 focus:border-cyan-200/50 focus:bg-slate-900 focus:ring-4 focus:ring-cyan-200/[0.08]"
           value={value}
           onChange={({ currentTarget: { value } }) => onValueChange(value)}
           onFocus={() => handleFocus?.()}
           placeholder={placeholder}
+          aria-label="Search TV shows"
+          autoComplete="off"
         />
         {isLoading && (
-          <Spinner className="absolute text-black text-xl right-12 top-2.5" />
+          <Spinner className="absolute right-14 top-5 text-lg text-cyan-200" />
         )}
       </div>
-      <div className="absolute bg-white text-black mt-0.5 rounded w-4/6 md:w-full shadow-xl">
+      {!!suggestions?.length && <div className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-white/10 bg-slate-900 p-2 text-white shadow-2xl shadow-black/40">
         {suggestions?.map((suggestion, index) => (
           <div
             key={String(suggestion.value)}
             className={cx(
-              'p-2 select-none cursor-pointer rounded hover:bg-neutral-100',
-              index === highlightedSelection && 'bg-neutral-200'
+              'cursor-pointer select-none rounded-xl px-4 py-3 text-sm transition-colors hover:bg-white/[0.06]',
+              index === highlightedSelection && 'bg-cyan-200/10 text-cyan-100'
             )}
             onClick={() => {
               selectItem(suggestion);
@@ -136,10 +138,10 @@ export const AutocompleteInput = <T, C>({
             {suggestion.label}
           </div>
         ))}
-      </div>
+      </div>}
       <button
         className={cx(
-          'absolute right-2 w-10 top-0 flex items-center justify-center bg-neutral-300 hover:bg-neutral-200 h-full rounded-r text-neutral-500',
+          'absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-xl text-lg text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-white',
           !value && 'invisible'
         )}
         onClick={() => {

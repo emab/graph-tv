@@ -8,11 +8,11 @@ import React, {
 } from 'react';
 import * as d3 from 'd3';
 import { createLOBF } from '@/utils/createLOBF';
-import { getBest, getWorst, normalizer } from '@/utils/dataTools';
+import { getBest, getRatingDomain, getWorst, normalizer } from '@/utils/dataTools';
 import { Data } from '@/types/graphData';
 import { useRouter } from 'next/router';
 
-const margin = { top: 5, right: 50, bottom: 20, left: 40 };
+const margin = { top: 12, right: 18, bottom: 28, left: 42 };
 
 export type RateEpisodeState = {
   season: number;
@@ -82,7 +82,7 @@ export const Graph = <T,>({
       const svg = d3
         .select(d3Container.current)
         .append('g')
-        .attr('class', 'text-white')
+        .attr('class', 'chart-content')
         .attr('transform', `translate(${margin.left}, ${margin.top})`);
 
       const x = d3
@@ -94,7 +94,7 @@ export const Graph = <T,>({
         .append('g')
         .attr('id', 'xaxis')
         .attr('transform', `translate(0, ${graphHeight})`)
-        .attr('class', 'text-white')
+        .attr('class', 'chart-axis')
         .call(
           d3
             .axisBottom(x)
@@ -103,14 +103,23 @@ export const Graph = <T,>({
         .select('.domain')
         .remove();
 
-      const y = d3.scaleLinear().domain([0, 10]).range([graphHeight, 0]);
+      const y = d3
+        .scaleLinear()
+        .domain(getRatingDomain(data.map(({ y }) => y)))
+        .range([graphHeight, 0]);
 
-      createLOBF(data, svg, x, y, 'white');
+      createLOBF(data, svg, x, y, '#67e8f9');
 
       svg
         .append('g')
         .attr('id', 'yaxis')
-        .call(d3.axisLeft(y).tickSizeInner(-graphWidth).tickPadding(8))
+        .call(
+          d3
+            .axisLeft(y)
+            .ticks(5)
+            .tickSizeInner(-graphWidth)
+            .tickPadding(8)
+        )
         .select('.domain')
         .remove()
         .select('.tick')
@@ -128,7 +137,7 @@ export const Graph = <T,>({
         .attr('fill', (d) => d3.interpolateRdBu(normalizeRating(d.y)))
         .style('cursor', 'pointer')
         .on('mouseover', function (event, d) {
-          d3.select(this).transition().duration(150).attr('r', 10);
+          d3.select(this).transition().duration(150).attr('r', 8);
           tooltip
             .style('border-color', d3.interpolateRdBu(normalizeRating(d.y)))
             .transition()
@@ -161,7 +170,7 @@ export const Graph = <T,>({
             .attr('r', 20)
             .transition()
             .duration(150)
-            .attr('r', 10);
+            .attr('r', 8);
           tooltip.transition().duration(100).style('opacity', 0);
           setShowRatingModal?.({
             season: d.extra.season,
@@ -205,13 +214,15 @@ export const Graph = <T,>({
   return (
     <div
       id={id}
-      className="bg-neutral-900 p-5 pb-0 px-0 shadow-2xl rounded mt-10"
+      className="mt-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/55 pb-0 shadow-xl shadow-black/15 sm:mt-7"
     >
-      <h2 className="text-2xl font-bold text-center text-white my-2">
-        {title}
-      </h2>
-      <svg width={width} height={height} ref={d3Container} className="px-5" />
-      <div className="text-center mb-2 opacity-60">{xLabel}</div>
+      {title && (
+        <h2 className="px-5 pt-4 text-center text-lg font-semibold tracking-tight text-white sm:text-xl">
+          {title}
+        </h2>
+      )}
+      <svg width={width} height={height} ref={d3Container} className="block max-w-full" />
+      <div className="pb-3 text-center text-xs text-slate-500">{xLabel}</div>
       {children}
     </div>
   );

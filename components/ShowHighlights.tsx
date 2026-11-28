@@ -11,20 +11,20 @@ export const ShowHighlights = ({ seasonData }: ShowHighlightsProps) => {
   const worstSeason = getWorstSeason(seasonData);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-neutral-600">
-      <div className="text-center">
-        <h2 className="text-2xl inline-flex">
-          Best <FaThumbsUp className="ml-2 text-blue-400" />
+    <div className="grid grid-cols-1 gap-3 border-t border-white/[0.07] bg-slate-950/30 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-center">
+        <h2 className="inline-flex items-center text-base font-semibold text-slate-200 sm:text-lg">
+          Best <FaThumbsUp className="ml-2 text-cyan-300" />
         </h2>
-        <p>Season: {bestSeason.season}</p>
-        <p>Rating: {bestSeason.rating}</p>
+        <p className="mt-2 text-sm text-slate-400">Season {bestSeason.season}</p>
+        <p className="mt-1 text-xl font-semibold tabular-nums text-cyan-200">{bestSeason.rating}</p>
       </div>
-      <div className="text-center">
-        <h2 className="text-2xl inline-flex">
-          Worst <FaThumbsDown className="relative ml-2 top-2 text-red-600" />
+      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-center">
+        <h2 className="inline-flex items-center text-base font-semibold text-slate-200 sm:text-lg">
+          Worst <FaThumbsDown className="ml-2 text-rose-300" />
         </h2>
-        <p>Season: {worstSeason.season}</p>
-        <p>Rating: {worstSeason.rating}</p>
+        <p className="mt-2 text-sm text-slate-400">Season {worstSeason.season}</p>
+        <p className="mt-1 text-xl font-semibold tabular-nums text-rose-200">{worstSeason.rating}</p>
       </div>
     </div>
   );

@@ -2,13 +2,13 @@ import { FaGithub } from 'react-icons/fa';
 import Image from 'next/image';
 
 export const FloatingLinks = () => (
-  <div className="fixed grid grid-cols-1 sm:grid-cols-2 gap-2 bottom-0 right-0 m-3 text-4xl">
+  <div className="fixed bottom-0 right-0 z-30 m-4 flex gap-2 text-xl">
     <a
       href="https://github.com/emab/graph-tv"
       target="_blank"
       rel="noreferrer"
       title="Check out the source code on GitHub!"
-      className="bg-neutral-300 rounded-full bg-opacity-0 hover:bg-opacity-10 transition-all"
+      className="grid h-10 w-10 place-items-center rounded-xl border border-white/[0.08] bg-slate-900/80 text-slate-400 shadow-lg backdrop-blur transition hover:border-cyan-200/20 hover:text-cyan-100"
     >
       <FaGithub />
     </a>
@@ -17,13 +17,13 @@ export const FloatingLinks = () => (
       target="_blank"
       rel="noreferrer"
       title="My other projects"
-      className="bg-neutral-300 rounded flex items-center justify-center bg-opacity-0 hover:bg-opacity-10 transition-all"
+      className="grid h-10 w-10 place-items-center rounded-xl border border-white/[0.08] bg-slate-900/80 text-slate-400 shadow-lg backdrop-blur transition hover:border-cyan-200/20 hover:text-cyan-100"
     >
       <Image
         src="/android-chrome-192x192.png"
         alt="My logo"
-        width={30}
-        height={30}
+        width={22}
+        height={22}
       />
     </a>
   </div>

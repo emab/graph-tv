@@ -68,32 +68,42 @@ export default function Home() {
 
   return (
     <>
-      <div className="bg-gray-700 min-h-full">
+      <div className="min-h-screen overflow-hidden">
         <FloatingLinks />
         <div
           className={cx(
-            'relative bg-gray-800 py-5 flex flex-col cursor-pointer items-center select-none',
-            !showSearch && 'hover:opacity-100 hover:text-xl'
+            'relative border-b border-white/[0.06] px-5 pt-8 pb-7 sm:pt-12 sm:pb-10',
+            !showSearch && 'pb-6'
           )}
         >
-          <h1
-            className={cx(
-              'text-5xl font-bold opacity-100 hover:text-blue-100',
-              showSearch ? 'pb-5' : 'pb-2'
-            )}
-            onClick={() => setShowSearch(!showSearch)}
-          >
-            Graph TV
-          </h1>
-          <FaChevronDown
-            className={cx(
-              'opacity-60 absolute hover:opacity-100 text-blue-100 hover:text-xl cursor-pointer transition-all',
-              !showSearch ? 'bottom-1' : 'bottom-0 rotate-180'
-            )}
-            onClick={() => setShowSearch(!showSearch)}
-          />
+          <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
+            <button
+              className="group flex items-center gap-3 text-left"
+              onClick={() => setShowSearch(!showSearch)}
+              aria-expanded={showSearch}
+            >
+              <span className="grid h-10 w-10 place-items-center rounded-xl border border-cyan-200/20 bg-cyan-300/10 text-sm font-bold tracking-tight text-cyan-200 shadow-lg shadow-cyan-950/20">
+                TV
+              </span>
+              <span>
+                <span className="block text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                  Graph TV
+                </span>
+              </span>
+              <FaChevronDown
+                className={cx(
+                  'ml-1 text-xs text-slate-500 transition-transform group-hover:text-cyan-200',
+                  showSearch && 'rotate-180'
+                )}
+              />
+            </button>
 
-          {showSearch && <Search setSelectedShowId={setSelectedShowId} />}
+            {showSearch && (
+              <div className="mt-7 w-full animate-[fade-in_300ms_ease-out]">
+                <Search setSelectedShowId={setSelectedShowId} />
+              </div>
+            )}
+          </div>
         </div>
         {data && selectedShowId ? (
           data.seasonEpisodeRatings.length ? (

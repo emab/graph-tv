@@ -115,20 +115,68 @@ const rateShow = async (
     }
   );
 
+type UpstreamRatingResponse = {
+  success?: boolean;
+  status_message?: string;
+};
+
 const handleRateShow = async (
   req: NextApiRequest,
   res: NextApiResponse,
   showId: string
 ) => {
-  const { guestSessionId, season, episode, rating } = req.body;
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ ok: false, message: 'Method not allowed.' });
+  }
+
+  const { guestSessionId, season, episode, rating } = req.body ?? {};
+  const parsedSeason = Number(season);
+  const parsedEpisode = Number(episode);
+  const parsedRating = Number(rating);
+
+  if (
+    typeof guestSessionId !== 'string' ||
+    !guestSessionId.trim() ||
+    !Number.isInteger(parsedSeason) ||
+    parsedSeason < 1 ||
+    !Number.isInteger(parsedEpisode) ||
+    parsedEpisode < 1 ||
+    !Number.isFinite(parsedRating) ||
+    parsedRating < 0.5 ||
+    parsedRating > 10 ||
+    parsedRating * 2 !== Math.round(parsedRating * 2)
+  ) {
+    return res.status(400).json({
+      ok: false,
+      message: 'Choose a rating from 0.5 to 10 in half-point increments.',
+    });
+  }
 
   try {
-    await rateShow(guestSessionId, showId, season, episode, rating);
-    res.status(200);
-    res.json({ ok: true });
+    const response = await rateShow(
+      guestSessionId,
+      showId,
+      String(parsedSeason),
+      String(parsedEpisode),
+      String(parsedRating)
+    );
+    const result = (await response.json().catch(() => ({}))) as UpstreamRatingResponse;
+
+    if (!response.ok || result.success === false) {
+      return res.status(response.status >= 400 && response.status < 500 ? response.status : 502).json({
+        ok: false,
+        message: result.status_message || 'TMDB could not accept this rating.',
+      });
+    }
+
+    return res.status(200).json({ ok: true });
   } catch (e) {
     console.error(e);
-    res.status(500);
+    return res.status(502).json({
+      ok: false,
+      message: 'Could not submit your rating. Please try again.',
+    });
   }
 };
 
@@ -139,11 +187,17 @@ export default async function handler(
   const [showId, command] = req.query.show as string[];
 
   if (!command) {
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET');
+      return res.status(405).json({ message: 'Method not allowed.' });
+    }
     return handleGetShow(req, res, showId);
   }
 
   switch (command) {
     case 'rate':
       return handleRateShow(req, res, showId);
+    default:
+      return res.status(404).json({ message: 'Not found.' });
   }
 }

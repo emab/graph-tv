@@ -9,8 +9,14 @@ import { SeasonSelector } from '@/components/SeasonSelector';
 import { Modal } from '@/components/Modal';
 import { RateEpisode } from './RateEpisode';
 
-const getGraphWidth = (container: HTMLDivElement): number =>
-  container.clientWidth - 10;
+const getGraphWidth = (container: HTMLDivElement): number => {
+  const styles = window.getComputedStyle(container);
+  const horizontalPadding =
+    Number.parseFloat(styles.paddingLeft) +
+    Number.parseFloat(styles.paddingRight);
+
+  return container.clientWidth - horizontalPadding - 2;
+};
 
 export type Data = {
   name: string;
@@ -47,23 +53,31 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
   }, []);
 
   return (
-    <div className="m-5 mx-2 md:mx-14 lg:mx-28" ref={ref}>
+    <div className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6 lg:px-8" ref={ref}>
       {!!showRatingModal && (
-        <Modal handleClose={() => setShowRatingModal(undefined)}>
-          <div className="text-center px-4 md:pb-5">
-            <h2 className="text-4xl">Rate episode</h2>
-            <p className="text-lg mt-2">
-              {
-                data.seasonEpisodeRatings[showRatingModal.season - 1][
-                  showRatingModal.episode - 1
-                ].name
-              }
-            </p>
-            <p className="italic">
-              Season: {showRatingModal.season}
-              {' - '}Episode: {showRatingModal.episode}
-            </p>
-            <div className="mt-10">
+        <Modal
+          label="Rate episode"
+          handleClose={() => setShowRatingModal(undefined)}
+        >
+          <div className="px-5 pb-6 sm:px-7 sm:pb-7">
+            <div className="mb-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200/70">
+                Season {showRatingModal.season} · Episode {showRatingModal.episode}
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                Rate this episode
+              </h2>
+              <p className="mt-2 text-base text-slate-300">
+                {data.seasonEpisodeRatings
+                  .flat()
+                  .find(
+                    (episode) =>
+                      episode.season === showRatingModal.season &&
+                      episode.episode === showRatingModal.episode
+                  )?.name ?? 'Episode'}
+              </p>
+            </div>
+            <div>
               <RateEpisode
                 episode={showRatingModal.episode}
                 season={showRatingModal.season}
@@ -79,7 +93,7 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
           `<span class='font-bold'>Season ${d.extra.season}</span></br><span class='font-bold'>Episode ${d.extra.actualEpisode}</span></br><span class='font-medium'>${d.extra.name}</span></br><span class='text-neutral-200'>Episode: ${d.x}</span></br><span class='text-neutral-200'>Rating: ${d.y}</span>`
         }
         width={graphWidth}
-        height={400}
+        height={300}
         xLabel="Episode"
         data={data.seasonEpisodeRatings.map((season, index) =>
           season.map((episode) => ({
@@ -98,9 +112,11 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
         <AllEpisodeSummary data={data.seasonEpisodeRatings} />
       </AllEpisodeGraph>
       <SeasonSelector seasonCount={data.seasonAverageRatings.length} />
-      <h2 className="text-4xl text-center text-white mb-4">
-        Average Season Ratings
-      </h2>
+      <div className="mb-4 mt-10">
+        <h2 className="text-center text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          Average season ratings
+        </h2>
+      </div>
       <Graph
         title=""
         data={
@@ -118,12 +134,14 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
         xLabel="Season"
         getTooltipHtml={(d) => `Season: ${d.x}</br>Rating: ${d.y}`}
         width={graphWidth}
-        height={400}
+        height={260}
       >
         <ShowHighlights seasonData={data.seasonAverageRatings} />
       </Graph>
       <div className="mt-10 pb-2">
-        <h2 className="text-4xl text-center text-white mb-4">Season Ratings</h2>
+        <div className="mb-4">
+          <h2 className="text-center text-2xl font-semibold tracking-tight text-white sm:text-3xl">Season ratings</h2>
+        </div>
         {data?.seasonEpisodeRatings.map((seasonEpisodes, index) => {
           return (
             <div key={seasonEpisodes.map((sep) => sep.rating).join('-')}>
@@ -144,7 +162,7 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
                   `<span class='font-bold'>${d.extra?.name}</span></br><span class='text-neutral-200'>Episode: ${d.x}</span></br><span class='text-neutral-200'>Rating: ${d.y}</span>`
                 }
                 width={graphWidth}
-                height={400}
+                height={280}
                 id={`season-${index + 1}`}
                 key={`season-${index + 1}`}
                 setShowRatingModal={setShowRatingModal}

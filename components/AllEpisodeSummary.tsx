@@ -14,25 +14,23 @@ export const AllEpisodeSummary = ({ data }: AllEpisodeDataProps) => {
     data.flatMap((data) => data)
   );
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-neutral-600">
-      <div className="text-center">
-        <h2 className="text-2xl inline-flex">
-          Best ever episode <FaThumbsUp className="ml-2 text-blue-400" />
+    <div className="grid grid-cols-1 gap-3 border-t border-white/[0.07] bg-slate-950/30 p-4 sm:grid-cols-2 sm:p-5">
+      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-center">
+        <h2 className="inline-flex items-center text-base font-semibold text-slate-200 sm:text-lg">
+          Best ever episode <FaThumbsUp className="ml-2 text-cyan-300" />
         </h2>
-        <p className="font-bold">{bestEpisode.name}</p>
-        <p>Season: {bestEpisode.season}</p>
-        <p>Episode: {bestEpisode.episode}</p>
-        <p>Rating: {bestEpisode.rating}</p>
+        <p className="mt-2 font-medium text-white">{bestEpisode.name}</p>
+        <p className="mt-1 text-sm text-slate-400">Season {bestEpisode.season} · Episode {bestEpisode.episode}</p>
+        <p className="mt-2 text-sm font-semibold tabular-nums text-cyan-200">{bestEpisode.rating} / 10</p>
       </div>
-      <div className="text-center">
-        <h2 className="text-2xl inline-flex">
+      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-center">
+        <h2 className="inline-flex items-center text-base font-semibold text-slate-200 sm:text-lg">
           Worst ever episode{' '}
-          <FaThumbsDown className="relative ml-2 top-2 text-red-600" />
+          <FaThumbsDown className="ml-2 text-rose-300" />
         </h2>
-        <p className="font-bold">{worstEpisode.name}</p>
-        <p>Season: {worstEpisode.season}</p>
-        <p>Episode: {worstEpisode.episode}</p>
-        <p>Rating: {worstEpisode.rating}</p>
+        <p className="mt-2 font-medium text-white">{worstEpisode.name}</p>
+        <p className="mt-1 text-sm text-slate-400">Season {worstEpisode.season} · Episode {worstEpisode.episode}</p>
+        <p className="mt-2 text-sm font-semibold tabular-nums text-rose-200">{worstEpisode.rating} / 10</p>
       </div>
     </div>
   );
