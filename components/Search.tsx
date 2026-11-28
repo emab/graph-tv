@@ -1,11 +1,11 @@
 import { useDebounce } from '@/hooks/useDebounce';
-import React, { Dispatch, SetStateAction, useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery } from 'react-query';
 import { SearchResult } from '@/types/searchResult';
 import { AutocompleteInput } from '@/components/AutocompleteInput';
 
 interface Search {
-  setSelectedShowId: Dispatch<SetStateAction<number | undefined>>;
+  onSelectShow: (show: SearchResult) => void;
 }
 
 const search = async (query: string | null) => {
@@ -14,7 +14,7 @@ const search = async (query: string | null) => {
   return (await response.json()) as SearchResult[];
 };
 
-export const Search = ({ setSelectedShowId }: Search) => {
+export const Search = ({ onSelectShow }: Search) => {
   const [searchValue, setSearchValue] = React.useState<string>('');
   const debouncedSearchValue = useDebounce(searchValue, 500);
 
@@ -42,7 +42,12 @@ export const Search = ({ setSelectedShowId }: Search) => {
       handleSelect={(suggestion) => {
         setDisableAutocomplete(true);
         setSearchValue(suggestion.label);
-        setSelectedShowId(suggestion.value);
+        onSelectShow({
+          id: suggestion.value,
+          name: suggestion.label,
+          poster_path: suggestion.context.posterPath,
+          vote_average: suggestion.context.rating,
+        });
       }}
       suggestions={
         disableAutocomplete || !searchValue
@@ -53,6 +58,7 @@ export const Search = ({ setSelectedShowId }: Search) => {
                 label: result.name,
                 context: {
                   rating: result.vote_average,
+                  posterPath: result.poster_path,
                 },
               }))
               .slice(0, 10)

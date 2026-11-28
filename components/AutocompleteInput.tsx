@@ -56,6 +56,10 @@ export const AutocompleteInput = <T, C>({
     };
 
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (!currentRef.contains(document.activeElement) || !suggestions.length) {
+        return;
+      }
+
       switch (event.key) {
         case 'ArrowDown':
           event.preventDefault();
@@ -69,7 +73,9 @@ export const AutocompleteInput = <T, C>({
           break;
         case 'Enter':
           event.preventDefault();
-          selectItem(suggestions[highlightedSelection]);
+          if (suggestions[highlightedSelection]) {
+            selectItem(suggestions[highlightedSelection]);
+          }
           break;
         case 'Escape':
           event.preventDefault();

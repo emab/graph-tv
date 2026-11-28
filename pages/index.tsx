@@ -11,6 +11,10 @@ import { SelectionInfo } from '@/components/SelectionInfo';
 import { useRouter } from 'next/router';
 import { useSearchParams } from '@/hooks/useSearchParams';
 import { calculateStandardDeviation } from '@/utils/dataTools';
+import { SearchResult } from '@/types/searchResult';
+import { useRecentShows } from '@/hooks/useRecentShows';
+import Link from 'next/link';
+import { usePrivacy } from '@/components/Privacy';
 
 const getSeasonData = async (id: number | undefined) => {
   if (typeof id !== 'number') return Promise.resolve(null);
@@ -19,17 +23,23 @@ const getSeasonData = async (id: number | undefined) => {
 };
 
 export default function Home() {
-  const { query, asPath } = useRouter();
+  const { query, asPath, isReady } = useRouter();
   const [selectedShowId, setSelectedShowId] = useState<number>();
   const { setParam } = useSearchParams();
+  const { recentShows, addRecentShow, clearRecentShows } = useRecentShows();
+  const { recordSearch } = usePrivacy();
+
+  const selectShow = (show: SearchResult) => {
+    addRecentShow(show);
+    setSelectedShowId(show.id);
+    setParam('showId', show.id);
+  };
 
   useEffect(() => {
-    if (query?.showId) {
-      if (!isNaN(Number(query.showId))) {
-        setSelectedShowId(Number(query.showId));
-      }
-    }
-  }, [query, asPath]);
+    if (!isReady) return;
+    const showId = typeof query.showId === 'string' ? Number(query.showId) : NaN;
+    setSelectedShowId(Number.isInteger(showId) && showId > 0 ? showId : undefined);
+  }, [query.showId, isReady]);
 
   useEffect(() => {
     d3.select('body').append('div').attr('class', 'tooltip');
@@ -46,9 +56,6 @@ export default function Home() {
     () => getSeasonData(selectedShowId),
     {
       enabled: !!selectedShowId,
-      onSuccess: () => {
-        selectedShowId && setParam('showId', selectedShowId);
-      },
     }
   );
 
@@ -74,17 +81,17 @@ export default function Home() {
         <FloatingLinks />
         <div className="relative border-b border-white/[0.06] px-5 pt-8 pb-7 sm:pt-12 sm:pb-10">
           <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
-            <div className="flex items-center gap-3 text-left">
+            <Link href="/" className="flex items-center gap-3 text-left">
               <span className="grid h-10 w-10 place-items-center rounded-xl border border-cyan-200/20 bg-cyan-300/10 text-sm font-bold tracking-tight text-cyan-200 shadow-lg shadow-cyan-950/20">
                 TV
               </span>
               <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Graph TV
               </h1>
-            </div>
+            </Link>
 
             <div className="mt-7 w-full">
-              <Search setSelectedShowId={setSelectedShowId} />
+              <Search onSelectShow={(show) => { recordSearch(show.id); selectShow(show); }} />
             </div>
           </div>
         </div>
@@ -109,7 +116,11 @@ export default function Home() {
         ) : isLoading ? (
           <Loading />
         ) : (
-          <Welcome />
+          <Welcome
+            recentShows={recentShows}
+            onSelectShow={selectShow}
+            onClearRecentShows={clearRecentShows}
+          />
         )}
       </div>
     </>

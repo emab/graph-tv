@@ -52,9 +52,9 @@ const calculateLOBF = (
   ];
 };
 
-export const createLOBF = (
+export const createLOBF = <Parent extends d3.BaseType, ParentDatum>(
   values: { x: number; y: number }[],
-  svg: d3.Selection<SVGGElement, unknown, HTMLElement, string>,
+  svg: d3.Selection<SVGGElement, unknown, Parent, ParentDatum>,
   x: (x: number) => number | undefined,
   y: (y: number) => number,
   color: string,

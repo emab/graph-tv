@@ -14,4 +14,9 @@ services:
       NODE_ENV: production
       PORT: 3033
       HOSTNAME: graphtv.devbrown.com
+    volumes:
+      - popularity-data:/app/data
     restart: unless-stopped
+
+volumes:
+  popularity-data:

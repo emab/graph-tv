@@ -3,8 +3,8 @@ import type { AppProps } from 'next/app';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { useState } from 'react';
 import { ReactQueryDevtools } from 'react-query/devtools';
-import Script from 'next/script';
 import Head from 'next/head';
+import { PrivacyProvider } from '@/components/Privacy';
 
 export default function App({ Component, pageProps }: AppProps) {
   const [queryClient] = useState(() => new QueryClient());
@@ -37,15 +37,11 @@ export default function App({ Component, pageProps }: AppProps) {
           name="description"
           content="View a ratings graph of your favourite TV shows"
         />
-        <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "29aa27009b1e45aaa25d77ad88447989"}'></script>
       </Head>
-      <Script
-        id="heap"
-        type="application/javascript"
-      >{`window.heap=window.heap||[],heap.load=function(e,t){window.heap.appid=e,window.heap.config=t=t||{};var r=document.createElement("script");r.type="text/javascript",r.async=!0,r.src="https://cdn.heapanalytics.com/js/heap-"+e+".js";var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(r,a);for(var n=function(e){return function(){heap.push([e].concat(Array.prototype.slice.call(arguments,0)))}},p=["addEventProperties","addUserProperties","clearEventProperties","identify","resetIdentity","removeEventProperty","setEventProperties","track","unsetEventProperty"],o=0;o<p.length;o++)heap[p[o]]=n(p[o])};
-  heap.load("3553486198");`}</Script>
       <QueryClientProvider client={queryClient}>
-        <Component {...pageProps} />
+          <PrivacyProvider>
+           <Component {...pageProps} />
+          </PrivacyProvider>
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
     </>
