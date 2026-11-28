@@ -17,6 +17,13 @@ services:
     volumes:
       - popularity-data:/app/data
     restart: unless-stopped
+    networks:
+      - cloudflare
 
 volumes:
   popularity-data:
+
+networks:
+  cloudflare:
+    external: true
+
