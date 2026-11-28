@@ -30,6 +30,7 @@ ENV POPULARITY_DATA_DIR=/app/data
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --chmod=755 scripts/dbshell.sh /usr/local/bin/dbshell
 
 USER nextjs
 
