@@ -52,7 +52,7 @@ export const Modal = ({ handleClose, label, children }: Modal) => {
     return () => {
       document.body.style.overflowY = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
-      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
     };
   }, [handleClose]);
 

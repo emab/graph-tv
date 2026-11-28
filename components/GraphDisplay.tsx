@@ -114,7 +114,7 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
       >
         <AllEpisodeSummary data={data.seasonEpisodeRatings} />
       </AllEpisodeGraph>
-      <SeasonSelector seasonCount={data.seasonAverageRatings.length} />
+      <SeasonSelector seasons={data.seasonAverageRatings} />
       <div className="mb-4 mt-10">
         <h2 className="text-center text-2xl font-semibold tracking-tight text-white sm:text-3xl">
           Average season ratings

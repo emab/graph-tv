@@ -5,7 +5,7 @@ import { getRatingDomain } from "@/utils/dataTools";
 import { Data } from "@/types/graphData";
 import { useRouter } from "next/router";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
-import { ratingColorStops } from "@/utils/interpolateRating";
+import { createRatingColorScale } from "@/utils/interpolateRating";
 
 const margin = { top: 12, right: 18, bottom: 28, left: 42 };
 
@@ -45,20 +45,7 @@ export const Graph = <T,>({
   const d3Container = useRef<SVGSVGElement | null>(null);
   const graphHeight = useMemo(() => height - margin.top - margin.bottom, [height]);
   const graphWidth = useMemo(() => width - margin.left - margin.right, [width]);
-  const ratingColor = useMemo<(rating: number) => string>(() => {
-    const ratings = data.map(({ y }) => y);
-    const minimum = d3.min(ratings) ?? 0;
-    const maximum = d3.max(ratings) ?? 10;
-    const average = d3.mean(ratings) ?? 5;
-
-    if (minimum === maximum) return () => ratingColorStops[1];
-
-    return d3
-      .scaleLinear<string>()
-      .domain([minimum, average, maximum])
-      .range([...ratingColorStops])
-      .clamp(true);
-  }, [data]);
+  const ratingColor = useMemo(() => createRatingColorScale(data.map(({ y }) => y)), [data]);
 
   useEffect(() => {
     if (!d3Container.current || !data) return;
