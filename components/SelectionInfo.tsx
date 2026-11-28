@@ -6,11 +6,26 @@ type SelectionInfoProps = {
   selectedName: string;
   overview?: string;
   posterPath?: string | null;
+  firstAirDate?: string | null;
+  lastAirDate?: string | null;
   episodeCount: number;
   seasonCount: number;
   overallRating: number;
   ratingDeviation: number;
   showId: number;
+};
+
+const formatAirDate = (value?: string | null) => {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
+
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date);
 };
 
 export const SelectionInfo = ({
@@ -22,6 +37,8 @@ export const SelectionInfo = ({
   selectedName,
   overview,
   posterPath,
+  firstAirDate,
+  lastAirDate,
 }: SelectionInfoProps) => (
   <div className="mx-auto max-w-5xl px-5 pt-10 sm:px-8 sm:pt-14">
     <div className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-slate-900/55 p-5 shadow-xl shadow-black/10 sm:p-7">
@@ -86,6 +103,22 @@ export const SelectionInfo = ({
           </p>
           <p className="mt-1 text-xs text-slate-400 sm:text-sm">Std. dev.</p>
         </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-4 sm:gap-5">
+        {[
+          { label: "Original air date", value: firstAirDate },
+          { label: "Last air date", value: lastAirDate },
+        ].map(({ label, value }) => {
+          const formatted = formatAirDate(value);
+          return (
+            <div key={label} className="border-l border-white/10 pl-3 sm:pl-5">
+              <p className="text-xs text-slate-400 sm:text-sm">{label}</p>
+              <p className="mt-1 text-sm font-semibold text-slate-200 sm:text-base">
+                {formatted && value ? <time dateTime={value}>{formatted}</time> : "Not available"}
+              </p>
+            </div>
+          );
+        })}
       </div>
     </div>
   </div>

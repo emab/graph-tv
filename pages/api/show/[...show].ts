@@ -80,6 +80,8 @@ const handleGetShow = async (req: NextApiRequest, res: NextApiResponse, showId: 
     name: json.name,
     overview: json.overview ?? "",
     posterPath: json.poster_path ?? null,
+    firstAirDate: json.first_air_date || null,
+    lastAirDate: json.last_air_date || null,
     averageRating: json.vote_average,
     seasonAverageRatings,
     seasonEpisodeRatings,

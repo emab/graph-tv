@@ -22,6 +22,8 @@ export type Data = {
   name: string;
   overview?: string;
   posterPath?: string | null;
+  firstAirDate?: string | null;
+  lastAirDate?: string | null;
   averageRating: number;
   seasonAverageRatings: SeasonAverageData[];
   seasonEpisodeRatings: SeasonEpisodeData[];

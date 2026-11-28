@@ -105,6 +105,8 @@ export default function Home() {
                 selectedName={data.name}
                 overview={data.overview}
                 posterPath={data.posterPath}
+                firstAirDate={data.firstAirDate}
+                lastAirDate={data.lastAirDate}
                 episodeCount={episodeCount}
                 seasonCount={data.seasonAverageRatings.length}
                 overallRating={data.averageRating}
