@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import { FaSearch, FaTimes } from 'react-icons/fa';
-import { SeasonEpisodeData } from '@/types/searchResult';
+import { useMemo, useState } from "react";
+import { FaSearch, FaTimes } from "react-icons/fa";
+import { SeasonEpisodeData } from "@/types/searchResult";
 
 type EpisodeSearchProps = {
   seasons: SeasonEpisodeData[];
@@ -13,11 +13,8 @@ export type EpisodeSearchSelection = {
   episode: number;
 };
 
-export const EpisodeSearch = ({
-  seasons,
-  onEpisodeSelect,
-}: EpisodeSearchProps) => {
-  const [query, setQuery] = useState('');
+export const EpisodeSearch = ({ seasons, onEpisodeSelect }: EpisodeSearchProps) => {
+  const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const episodes = useMemo(
     () =>
@@ -25,9 +22,9 @@ export const EpisodeSearch = ({
         seasonEpisodes.map((episode) => ({
           ...episode,
           seasonIndex: seasonIndex + 1,
-        }))
+        })),
       ),
-    [seasons]
+    [seasons],
   );
   const matches = useMemo(() => {
     if (!normalizedQuery) return [];
@@ -36,12 +33,12 @@ export const EpisodeSearch = ({
       .filter(
         ({ name, overview }) =>
           name.toLocaleLowerCase().includes(normalizedQuery) ||
-          overview?.toLocaleLowerCase().includes(normalizedQuery)
+          overview?.toLocaleLowerCase().includes(normalizedQuery),
       )
       .sort(
         (first, second) =>
           Number(second.name.toLocaleLowerCase().includes(normalizedQuery)) -
-          Number(first.name.toLocaleLowerCase().includes(normalizedQuery))
+          Number(first.name.toLocaleLowerCase().includes(normalizedQuery)),
       );
   }, [episodes, normalizedQuery]);
   const visibleMatches = matches.slice(0, 8);
@@ -65,7 +62,7 @@ export const EpisodeSearch = ({
           aria-expanded={!!normalizedQuery}
           onChange={({ currentTarget }) => setQuery(currentTarget.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') setQuery('');
+            if (event.key === "Escape") setQuery("");
           }}
           placeholder="Search episodes by title or synopsis keyword…"
           autoComplete="off"
@@ -74,7 +71,7 @@ export const EpisodeSearch = ({
           <button
             type="button"
             className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition hover:bg-white/[0.08] hover:text-white"
-            onClick={() => setQuery('')}
+            onClick={() => setQuery("")}
             aria-label="Clear episode search"
           >
             <FaTimes aria-hidden="true" />
@@ -83,11 +80,17 @@ export const EpisodeSearch = ({
       </div>
 
       {normalizedQuery && (
-        <div id="episode-search-results" className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-xl border border-white/10 bg-slate-900 shadow-2xl shadow-black/40">
-          <p className="border-b border-white/[0.07] px-4 py-2 text-xs text-slate-400" role="status">
+        <div
+          id="episode-search-results"
+          className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-xl border border-white/10 bg-slate-900 shadow-2xl shadow-black/40"
+        >
+          <p
+            className="border-b border-white/[0.07] px-4 py-2 text-xs text-slate-400"
+            role="status"
+          >
             {matches.length
-              ? `${matches.length} episode${matches.length === 1 ? '' : 's'} found${matches.length > visibleMatches.length ? ` · showing ${visibleMatches.length}` : ''}`
-              : 'No matching episodes'}
+              ? `${matches.length} episode${matches.length === 1 ? "" : "s"} found${matches.length > visibleMatches.length ? ` · showing ${visibleMatches.length}` : ""}`
+              : "No matching episodes"}
           </p>
           {visibleMatches.length > 0 && (
             <ul className="max-h-80 overflow-y-auto p-1.5">
@@ -101,7 +104,7 @@ export const EpisodeSearch = ({
                         season: episode.season,
                         episode: episode.episode,
                       });
-                      setQuery('');
+                      setQuery("");
                     }}
                     className="block rounded-lg px-3 py-2.5 transition hover:bg-white/[0.06] focus:bg-white/[0.06] focus:outline-none"
                   >

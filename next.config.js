@@ -1,11 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  output: 'standalone',
+  output: "standalone",
   webpack: (config, { isServer }) => {
-    if (isServer) config.externals.push({ 'node:sqlite': 'commonjs node:sqlite' });
+    if (isServer) config.externals.push({ "node:sqlite": "commonjs node:sqlite" });
     return config;
   },
-}
+};
 
-module.exports = nextConfig
+module.exports = nextConfig;

@@ -1,6 +1,6 @@
-import { getBestSeason, getWorstSeason } from '@/utils/dataTools';
-import { SeasonAverageData } from '@/types/searchResult';
-import { FaThumbsDown, FaThumbsUp } from 'react-icons/fa';
+import { getBestSeason, getWorstSeason } from "@/utils/dataTools";
+import { SeasonAverageData } from "@/types/searchResult";
+import { FaThumbsDown, FaThumbsUp } from "react-icons/fa";
 
 type ShowHighlightsProps = {
   seasonData: SeasonAverageData[];
@@ -24,7 +24,9 @@ export const ShowHighlights = ({ seasonData }: ShowHighlightsProps) => {
           Worst <FaThumbsDown className="ml-2 text-rose-300" />
         </h2>
         <p className="mt-2 text-sm text-slate-400">Season {worstSeason.season}</p>
-        <p className="mt-1 text-xl font-semibold tabular-nums text-rose-200">{worstSeason.rating}</p>
+        <p className="mt-1 text-xl font-semibold tabular-nums text-rose-200">
+          {worstSeason.rating}
+        </p>
       </div>
     </div>
   );

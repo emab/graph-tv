@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Spinner } from '@/components/Spinner';
-import cx from 'classnames';
-import { MdClear } from 'react-icons/md';
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Spinner } from "@/components/Spinner";
+import cx from "classnames";
+import { MdClear } from "react-icons/md";
 
 interface AutocompleteInput<T, C> {
   value: string;
@@ -40,7 +40,7 @@ export const AutocompleteInput = <T, C>({
       handleSelect(suggestion);
       ref.current?.blur();
     },
-    [handleSelect]
+    [handleSelect],
   );
 
   useEffect(() => {
@@ -61,35 +61,33 @@ export const AutocompleteInput = <T, C>({
       }
 
       switch (event.key) {
-        case 'ArrowDown':
+        case "ArrowDown":
           event.preventDefault();
-          setHighlightedSelection((prev) =>
-            Math.min(prev + 1, suggestions?.length - 1)
-          );
+          setHighlightedSelection((prev) => Math.min(prev + 1, suggestions?.length - 1));
           break;
-        case 'ArrowUp':
+        case "ArrowUp":
           event.preventDefault();
           setHighlightedSelection((prev) => Math.max(prev - 1, 0));
           break;
-        case 'Enter':
+        case "Enter":
           event.preventDefault();
           if (suggestions[highlightedSelection]) {
             selectItem(suggestions[highlightedSelection]);
           }
           break;
-        case 'Escape':
+        case "Escape":
           event.preventDefault();
           handleClose();
           break;
       }
     };
 
-    document.addEventListener('click', handleClick);
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("click", handleClick);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener('click', handleClick);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("click", handleClick);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [
     handleClose,
@@ -105,9 +103,7 @@ export const AutocompleteInput = <T, C>({
   }, [suggestions]);
 
   useEffect(() => {
-    const highlightedSuggestion = document.getElementById(
-      `suggestion-${highlightedSelection}`
-    );
+    const highlightedSuggestion = document.getElementById(`suggestion-${highlightedSelection}`);
 
     highlightedSuggestion?.scrollIntoView(false);
   }, [highlightedSelection]);
@@ -124,31 +120,31 @@ export const AutocompleteInput = <T, C>({
           aria-label="Search TV shows"
           autoComplete="off"
         />
-        {isLoading && (
-          <Spinner className="absolute right-14 top-5 text-lg text-cyan-200" />
-        )}
+        {isLoading && <Spinner className="absolute right-14 top-5 text-lg text-cyan-200" />}
       </div>
-      {!!suggestions?.length && <div className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-white/10 bg-slate-900 p-2 text-white shadow-2xl shadow-black/40">
-        {suggestions?.map((suggestion, index) => (
-          <div
-            key={String(suggestion.value)}
-            className={cx(
-              'cursor-pointer select-none rounded-xl px-4 py-3 text-sm transition-colors hover:bg-white/[0.06]',
-              index === highlightedSelection && 'bg-cyan-200/10 text-cyan-100'
-            )}
-            onClick={() => {
-              selectItem(suggestion);
-            }}
-            id={`suggestion-${index}`}
-          >
-            {suggestion.label}
-          </div>
-        ))}
-      </div>}
+      {!!suggestions?.length && (
+        <div className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-white/10 bg-slate-900 p-2 text-white shadow-2xl shadow-black/40">
+          {suggestions?.map((suggestion, index) => (
+            <div
+              key={String(suggestion.value)}
+              className={cx(
+                "cursor-pointer select-none rounded-xl px-4 py-3 text-sm transition-colors hover:bg-white/[0.06]",
+                index === highlightedSelection && "bg-cyan-200/10 text-cyan-100",
+              )}
+              onClick={() => {
+                selectItem(suggestion);
+              }}
+              id={`suggestion-${index}`}
+            >
+              {suggestion.label}
+            </div>
+          ))}
+        </div>
+      )}
       <button
         className={cx(
-          'absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-xl text-lg text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-white',
-          !value && 'invisible'
+          "absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-xl text-lg text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-white",
+          !value && "invisible",
         )}
         onClick={() => {
           handleClear();

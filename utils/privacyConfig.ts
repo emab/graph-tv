@@ -4,7 +4,9 @@ export function getPrivacyConfig() {
   const policyUrl = process.env.PRIVACY_POLICY_URL?.trim();
   if (!controller || !contact || !policyUrl) return null;
   try {
-    if (new URL(policyUrl).protocol !== 'https:') return null;
-  } catch { return null; }
+    if (new URL(policyUrl).protocol !== "https:") return null;
+  } catch {
+    return null;
+  }
   return { controller, contact, policyUrl };
 }

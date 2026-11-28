@@ -1,6 +1,6 @@
-import { CopyLinkButton } from '@/components/CopyLinkButton';
-import { FaTv } from 'react-icons/fa';
-import { interpolateStandardDeviation } from '@/utils/interpolateRating';
+import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { FaTv } from "react-icons/fa";
+import { interpolateStandardDeviation } from "@/utils/interpolateRating";
 
 type SelectionInfoProps = {
   selectedName: string;
@@ -51,7 +51,7 @@ export const SelectionInfo = ({
             {selectedName}
           </h1>
           <p className="show-synopsis mt-2 max-w-3xl text-sm leading-6 text-slate-400 sm:text-base">
-            {overview || 'No synopsis available for this show.'}
+            {overview || "No synopsis available for this show."}
           </p>
         </div>
       </div>

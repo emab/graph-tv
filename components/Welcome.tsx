@@ -1,7 +1,7 @@
-import { SearchCredits } from '@/components/SearchCredits';
-import { ShowShelf } from '@/components/ShowShelf';
-import { SearchResult } from '@/types/searchResult';
-import { useQuery } from 'react-query';
+import { SearchCredits } from "@/components/SearchCredits";
+import { ShowShelf } from "@/components/ShowShelf";
+import { SearchResult } from "@/types/searchResult";
+import { useQuery } from "react-query";
 
 type WelcomeProps = {
   recentShows: SearchResult[];
@@ -9,23 +9,27 @@ type WelcomeProps = {
   onClearRecentShows: () => void;
 };
 
-const getShows = async (list: 'trending' | 'top-rated'): Promise<SearchResult[]> => {
+const getShows = async (list: "trending" | "top-rated"): Promise<SearchResult[]> => {
   const response = await fetch(`/api/discover?list=${list}`);
-  if (!response.ok) throw new Error('Unable to load shows');
+  if (!response.ok) throw new Error("Unable to load shows");
   return response.json();
 };
 
 export const Welcome = ({ recentShows, onSelectShow, onClearRecentShows }: WelcomeProps) => {
-  const popular = useQuery<SearchResult[]>('popular', async () => {
-    const response = await fetch('/api/popular');
-    if (!response.ok) throw new Error('Unable to load popular shows');
-    return response.json();
-  }, { staleTime: 1000 * 60 * 15, retry: 1 });
-  const trending = useQuery(['discover', 'trending'], () => getShows('trending'), {
+  const popular = useQuery<SearchResult[]>(
+    "popular",
+    async () => {
+      const response = await fetch("/api/popular");
+      if (!response.ok) throw new Error("Unable to load popular shows");
+      return response.json();
+    },
+    { staleTime: 1000 * 60 * 15, retry: 1 },
+  );
+  const trending = useQuery(["discover", "trending"], () => getShows("trending"), {
     staleTime: 1000 * 60 * 15,
     retry: 1,
   });
-  const topRated = useQuery(['discover', 'top-rated'], () => getShows('top-rated'), {
+  const topRated = useQuery(["discover", "top-rated"], () => getShows("top-rated"), {
     staleTime: 1000 * 60 * 15,
     retry: 1,
   });
@@ -48,7 +52,7 @@ export const Welcome = ({ recentShows, onSelectShow, onClearRecentShows }: Welco
       <div className="mt-12 space-y-12">
         <ShowShelf
           title="Popular on Graph TV"
-          description="Well-known shows searched by at least five consenting browsers in the past week. Updated with a delay."
+          description="Opt-in Graph TV popularity, with randomized popular TMDB shows."
           shows={popular.data}
           isLoading={popular.isLoading}
           isError={popular.isError}
@@ -57,10 +61,18 @@ export const Welcome = ({ recentShows, onSelectShow, onClearRecentShows }: Welco
         {recentShows.length > 0 && (
           <ShowShelf
             title="Recently opened"
-            description="Only for this visit; cleared when you leave."
+            description="Saved in this browser only. Manage this in Privacy settings."
             shows={recentShows}
             onSelectShow={onSelectShow}
-            action={<button type="button" onClick={onClearRecentShows} className="shrink-0 text-sm text-slate-400 underline decoration-slate-600 underline-offset-4 hover:text-white">Clear history</button>}
+            action={
+              <button
+                type="button"
+                onClick={onClearRecentShows}
+                className="shrink-0 text-sm text-slate-400 underline decoration-slate-600 underline-offset-4 hover:text-white"
+              >
+                Clear history
+              </button>
+            }
           />
         )}
         <ShowShelf

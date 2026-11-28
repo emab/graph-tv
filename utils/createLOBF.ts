@@ -1,12 +1,10 @@
-import d3 from 'd3';
+import d3 from "d3";
 
 export const calculateMean = (values: unknown[]) =>
-  values
-    .map((value) => Number(value))
-    .reduce((acc, next) => acc + Number(next), 0) / values.length;
+  values.map((value) => Number(value)).reduce((acc, next) => acc + Number(next), 0) / values.length;
 
 const calculateLOBF = (
-  values: { x: number; y: number }[]
+  values: { x: number; y: number }[],
 ): [{ x0: number; y0: number }, { x1: number; y1: number }] => {
   const { XValues, YValues } = values.reduce<{
     XValues: number[];
@@ -16,7 +14,7 @@ const calculateLOBF = (
       XValues: [...acc.XValues, Number(x)],
       YValues: [...acc.YValues, Number(y)],
     }),
-    { XValues: [], YValues: [] } as { XValues: number[]; YValues: number[] }
+    { XValues: [], YValues: [] } as { XValues: number[]; YValues: number[] },
   );
 
   const meanX = calculateMean(XValues);
@@ -58,17 +56,17 @@ export const createLOBF = <Parent extends d3.BaseType, ParentDatum>(
   x: (x: number) => number | undefined,
   y: (y: number) => number,
   color: string,
-  offset?: number
+  offset?: number,
 ) => {
   const [{ x0, y0 }, { x1, y1 }] = calculateLOBF(values);
 
   svg
-    .append('line')
-    .attr('class', 'lobf')
-    .style('stroke', color)
-    .style('z-index', 0)
-    .attr('x1', String(x(x0 + (offset ?? 0))))
-    .attr('y1', y(y0))
-    .attr('x2', String(x(x1 + (offset ?? 0))))
-    .attr('y2', y(y1));
+    .append("line")
+    .attr("class", "lobf")
+    .style("stroke", color)
+    .style("z-index", 0)
+    .attr("x1", String(x(x0 + (offset ?? 0))))
+    .attr("y1", y(y0))
+    .attr("x2", String(x(x1 + (offset ?? 0))))
+    .attr("y2", y(y1));
 };

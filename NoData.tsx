@@ -1,4 +1,4 @@
-import { FaSadCry } from 'react-icons/fa';
+import { FaSadCry } from "react-icons/fa";
 
 export const NoData = () => (
   <div className="p-10 text-center">
@@ -7,8 +7,7 @@ export const NoData = () => (
       <FaSadCry />
     </div>
     <p className="text-xl text-white">
-      There wasn&apos;t enough data to show graphs for that show. Try another
-      one!
+      There wasn&apos;t enough data to show graphs for that show. Try another one!
     </p>
   </div>
 );

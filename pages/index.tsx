@@ -1,23 +1,23 @@
-import { useEffect, useState } from 'react';
-import * as d3 from 'd3';
-import { Search } from '@/components/Search';
-import { useQuery } from 'react-query';
-import GraphDisplay, { Data } from '@/components/GraphDisplay';
-import { FloatingLinks } from '@/components/FloatingLinks';
-import { Welcome } from '@/components/Welcome';
-import { Loading } from '@/components/Loading';
-import { NoData } from '@/NoData';
-import { SelectionInfo } from '@/components/SelectionInfo';
-import { useRouter } from 'next/router';
-import { useSearchParams } from '@/hooks/useSearchParams';
-import { calculateStandardDeviation } from '@/utils/dataTools';
-import { SearchResult } from '@/types/searchResult';
-import { useRecentShows } from '@/hooks/useRecentShows';
-import Link from 'next/link';
-import { usePrivacy } from '@/components/Privacy';
+import { useEffect, useState } from "react";
+import * as d3 from "d3";
+import { Search } from "@/components/Search";
+import { useQuery } from "react-query";
+import GraphDisplay, { Data } from "@/components/GraphDisplay";
+import { FloatingLinks } from "@/components/FloatingLinks";
+import { Welcome } from "@/components/Welcome";
+import { Loading } from "@/components/Loading";
+import { NoData } from "@/NoData";
+import { SelectionInfo } from "@/components/SelectionInfo";
+import { useRouter } from "next/router";
+import { useSearchParams } from "@/hooks/useSearchParams";
+import { calculateStandardDeviation } from "@/utils/dataTools";
+import { SearchResult } from "@/types/searchResult";
+import { useRecentShows } from "@/hooks/useRecentShows";
+import Link from "next/link";
+import { usePrivacy } from "@/components/Privacy";
 
 const getSeasonData = async (id: number | undefined) => {
-  if (typeof id !== 'number') return Promise.resolve(null);
+  if (typeof id !== "number") return Promise.resolve(null);
   const response = await fetch(`/api/show/${id}`);
   return await response.json();
 };
@@ -26,53 +26,51 @@ export default function Home() {
   const { query, asPath, isReady } = useRouter();
   const [selectedShowId, setSelectedShowId] = useState<number>();
   const { setParam } = useSearchParams();
-  const { recentShows, addRecentShow, clearRecentShows } = useRecentShows();
-  const { recordSearch } = usePrivacy();
+  const { recordSearch, rememberRecent, ready: privacyReady } = usePrivacy();
+  const { recentShows, addRecentShow, clearRecentShows } = useRecentShows(
+    rememberRecent,
+    privacyReady,
+  );
 
   const selectShow = (show: SearchResult) => {
     addRecentShow(show);
     setSelectedShowId(show.id);
-    setParam('showId', show.id);
+    setParam("showId", show.id);
   };
 
   useEffect(() => {
     if (!isReady) return;
-    const showId = typeof query.showId === 'string' ? Number(query.showId) : NaN;
+    const showId = typeof query.showId === "string" ? Number(query.showId) : NaN;
     setSelectedShowId(Number.isInteger(showId) && showId > 0 ? showId : undefined);
   }, [query.showId, isReady]);
 
   useEffect(() => {
-    d3.select('body').append('div').attr('class', 'tooltip');
+    d3.select("body").append("div").attr("class", "tooltip");
 
     return () => {
-      Array.from(document.getElementsByClassName('tooltip')).forEach((el) =>
-        el.remove()
-      );
+      Array.from(document.getElementsByClassName("tooltip")).forEach((el) => el.remove());
     };
   }, []);
 
   const { data, isLoading } = useQuery<Data>(
-    ['getSeasonData', selectedShowId],
+    ["getSeasonData", selectedShowId],
     () => getSeasonData(selectedShowId),
     {
       enabled: !!selectedShowId,
-    }
+    },
   );
 
   useEffect(() => {
-    const season = asPath.split('#')[1];
+    const season = asPath.split("#")[1];
 
     if (season && !!data) {
       document.getElementById(season)?.scrollIntoView();
     }
   }, [asPath, data]);
 
-  const episodeCount =
-    data?.seasonEpisodeRatings.reduce((acc, next) => acc + next.length, 0) ?? 0;
+  const episodeCount = data?.seasonEpisodeRatings.reduce((acc, next) => acc + next.length, 0) ?? 0;
   const episodeRatings =
-    data?.seasonEpisodeRatings.flatMap((season) =>
-      season.map((episode) => episode.rating)
-    ) ?? [];
+    data?.seasonEpisodeRatings.flatMap((season) => season.map((episode) => episode.rating)) ?? [];
   const ratingDeviation = calculateStandardDeviation(episodeRatings);
 
   return (
@@ -91,7 +89,12 @@ export default function Home() {
             </Link>
 
             <div className="mt-7 w-full">
-              <Search onSelectShow={(show) => { recordSearch(show.id); selectShow(show); }} />
+              <Search
+                onSelectShow={(show) => {
+                  recordSearch(show.id);
+                  selectShow(show);
+                }}
+              />
             </div>
           </div>
         </div>

@@ -1,23 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { SeasonAverageData, SeasonEpisodeData } from '@/types/searchResult';
-import { Graph, RateEpisodeState } from './Graph';
-import { SeasonHighlights } from '@/components/SeasonHighlights';
-import { ShowHighlights } from './ShowHighlights';
-import { AllEpisodeGraph } from './AllEpisodeGraph';
-import { AllEpisodeSummary } from '@/components/AllEpisodeSummary';
-import { SeasonSelector } from '@/components/SeasonSelector';
-import { Modal } from '@/components/Modal';
-import { RateEpisode } from './RateEpisode';
-import {
-  EpisodeSearch,
-  EpisodeSearchSelection,
-} from '@/components/EpisodeSearch';
+import React, { useEffect, useRef, useState } from "react";
+import { SeasonAverageData, SeasonEpisodeData } from "@/types/searchResult";
+import { Graph, RateEpisodeState } from "./Graph";
+import { SeasonHighlights } from "@/components/SeasonHighlights";
+import { ShowHighlights } from "./ShowHighlights";
+import { AllEpisodeGraph } from "./AllEpisodeGraph";
+import { AllEpisodeSummary } from "@/components/AllEpisodeSummary";
+import { SeasonSelector } from "@/components/SeasonSelector";
+import { Modal } from "@/components/Modal";
+import { RateEpisode } from "./RateEpisode";
+import { EpisodeSearch, EpisodeSearchSelection } from "@/components/EpisodeSearch";
 
 const getGraphWidth = (container: HTMLDivElement): number => {
   const styles = window.getComputedStyle(container);
   const horizontalPadding =
-    Number.parseFloat(styles.paddingLeft) +
-    Number.parseFloat(styles.paddingRight);
+    Number.parseFloat(styles.paddingLeft) + Number.parseFloat(styles.paddingRight);
 
   return container.clientWidth - horizontalPadding - 2;
 };
@@ -35,8 +31,7 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
   const ref = useRef(null);
   const [graphWidth, setGraphWidth] = useState(0);
   const [showRatingModal, setShowRatingModal] = useState<RateEpisodeState>();
-  const [selectedEpisode, setSelectedEpisode] =
-    useState<EpisodeSearchSelection>();
+  const [selectedEpisode, setSelectedEpisode] = useState<EpisodeSearchSelection>();
 
   useEffect(() => {
     const currentRef = ref.current;
@@ -47,10 +42,10 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
       setGraphWidth(getGraphWidth(currentRef));
     };
 
-    window.addEventListener('resize', updateGraphWidth);
+    window.addEventListener("resize", updateGraphWidth);
 
     return () => {
-      window.removeEventListener('resize', updateGraphWidth);
+      window.removeEventListener("resize", updateGraphWidth);
     };
   }, []);
 
@@ -63,10 +58,7 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6 lg:px-8" ref={ref}>
       {!!showRatingModal && (
-        <Modal
-          label="Rate episode"
-          handleClose={() => setShowRatingModal(undefined)}
-        >
+        <Modal label="Rate episode" handleClose={() => setShowRatingModal(undefined)}>
           <div className="px-5 pb-6 sm:px-7 sm:pb-7">
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200/70">
@@ -81,8 +73,8 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
                   .find(
                     (episode) =>
                       episode.season === showRatingModal.season &&
-                      episode.episode === showRatingModal.episode
-                  )?.name ?? 'Episode'}
+                      episode.episode === showRatingModal.episode,
+                  )?.name ?? "Episode"}
               </p>
             </div>
             <div>
@@ -95,10 +87,7 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
           </div>
         </Modal>
       )}
-      <EpisodeSearch
-        seasons={data.seasonEpisodeRatings}
-        onEpisodeSelect={setSelectedEpisode}
-      />
+      <EpisodeSearch seasons={data.seasonEpisodeRatings} onEpisodeSelect={setSelectedEpisode} />
       <AllEpisodeGraph
         id="all-episodes"
         shareShowId={showId}
@@ -119,7 +108,7 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
               actualEpisode: episode.episode,
               jumpToSeasonOnClick: false,
             },
-          }))
+          })),
         )}
         setShowRatingModal={setShowRatingModal}
       >
@@ -141,7 +130,7 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
             y: d.rating,
             extra: {
               season: d.season,
-              name: '',
+              name: "",
               actualEpisode: 0,
               jumpToSeasonOnClick: true,
             },
@@ -156,11 +145,13 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
       </Graph>
       <div className="mt-10 pb-2">
         <div className="mb-4">
-          <h2 className="text-center text-2xl font-semibold tracking-tight text-white sm:text-3xl">Season ratings</h2>
+          <h2 className="text-center text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            Season ratings
+          </h2>
         </div>
         {data?.seasonEpisodeRatings.map((seasonEpisodes, index) => {
           return (
-            <div key={seasonEpisodes.map((sep) => sep.rating).join('-')}>
+            <div key={seasonEpisodes.map((sep) => sep.rating).join("-")}>
               <Graph
                 title={`Season ${index + 1}`}
                 data={seasonEpisodes.map((value) => ({
@@ -182,9 +173,7 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
                 id={`season-${index + 1}`}
                 shareShowId={showId}
                 selectedEpisode={
-                  selectedEpisode?.seasonIndex === index + 1
-                    ? selectedEpisode.episode
-                    : undefined
+                  selectedEpisode?.seasonIndex === index + 1 ? selectedEpisode.episode : undefined
                 }
                 key={`season-${index + 1}`}
                 setShowRatingModal={setShowRatingModal}

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Modal } from '@/components/Modal';
+import { useState } from "react";
+import { Modal } from "@/components/Modal";
 
 type SeasonSelectorProps = {
   seasonCount: number;
@@ -10,7 +10,9 @@ export const SeasonSelector = ({ seasonCount }: SeasonSelectorProps) => {
   return (
     <div className="mb-4 text-center">
       <div className="hidden md:block">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Jump to season</h2>
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          Jump to season
+        </h2>
         <div className="flex flex-wrap justify-center gap-2">
           {new Array(seasonCount).fill(0).map((_, i) => (
             <a
@@ -32,9 +34,7 @@ export const SeasonSelector = ({ seasonCount }: SeasonSelectorProps) => {
         </button>
         {showModal && (
           <Modal label="Select season" handleClose={() => setShowModal(false)}>
-            <h2 className="mb-4 text-center text-2xl font-semibold">
-              Select season
-            </h2>
+            <h2 className="mb-4 text-center text-2xl font-semibold">Select season</h2>
             <div className="flex max-h-[65vh] flex-col overflow-y-auto text-center">
               {new Array(seasonCount).fill(0).map((_, i) => (
                 <a

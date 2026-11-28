@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import Cookies from 'universal-cookie';
+import { useCallback, useEffect, useState } from "react";
+import Cookies from "universal-cookie";
 
 const cookies = new Cookies();
 
-const SESSION_ID_KEY = 'guestSessionId';
+const SESSION_ID_KEY = "guestSessionId";
 
 export const useGuestSession = () => {
-  const [guestSessionId, setGuestSessionId] = useState<string | undefined>(
-    () => cookies.get(SESSION_ID_KEY)
+  const [guestSessionId, setGuestSessionId] = useState<string | undefined>(() =>
+    cookies.get(SESSION_ID_KEY),
   );
   const [isLoading, setIsLoading] = useState(!cookies.get(SESSION_ID_KEY));
   const [error, setError] = useState<string>();
@@ -17,23 +17,21 @@ export const useGuestSession = () => {
     setError(undefined);
 
     try {
-      const response = await fetch('/api/auth/session');
+      const response = await fetch("/api/auth/session");
       const session = await response.json();
 
       if (!response.ok || !session.guestSessionId) {
-        throw new Error(session.message || 'Could not start a rating session.');
+        throw new Error(session.message || "Could not start a rating session.");
       }
 
       cookies.set(SESSION_ID_KEY, session.guestSessionId, {
         expires: new Date(session.expires),
-        sameSite: 'lax',
+        sameSite: "lax",
       });
       setGuestSessionId(session.guestSessionId);
     } catch (sessionError) {
       setError(
-        sessionError instanceof Error
-          ? sessionError.message
-          : 'Could not start a rating session.'
+        sessionError instanceof Error ? sessionError.message : "Could not start a rating session.",
       );
     } finally {
       setIsLoading(false);

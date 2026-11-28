@@ -1,4 +1,4 @@
-import { CgSpinner } from 'react-icons/cg';
+import { CgSpinner } from "react-icons/cg";
 
 export const Loading = () => (
   <div className="p-10 text-center">

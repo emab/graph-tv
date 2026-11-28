@@ -1,11 +1,11 @@
-import { CSSProperties, useState } from 'react';
-import { useMutation } from 'react-query';
-import { CgSpinner } from 'react-icons/cg';
-import { FaCheck, FaStar } from 'react-icons/fa';
-import { interpolateRating } from '@/utils/interpolateRating';
-import { normalizer } from '@/utils/dataTools';
-import { useGuestSession } from '@/hooks/useGuestSession';
-import cx from 'classnames';
+import { CSSProperties, useState } from "react";
+import { useMutation } from "react-query";
+import { CgSpinner } from "react-icons/cg";
+import { FaCheck, FaStar } from "react-icons/fa";
+import { interpolateRating } from "@/utils/interpolateRating";
+import { normalizer } from "@/utils/dataTools";
+import { useGuestSession } from "@/hooks/useGuestSession";
+import cx from "classnames";
 
 type RateEpisodeProps = {
   showId: number;
@@ -24,36 +24,35 @@ const submitRating = async (
   showId: number,
   season: number,
   episode: number,
-  rating: number
+  rating: number,
 ): Promise<RatingResponse> => {
   const response = await fetch(`/api/show/${showId}/rate`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({ guestSessionId, season, episode, rating }),
   });
   const result = (await response.json().catch(() => ({}))) as RatingResponse;
 
   if (!response.ok || !result.ok) {
-    throw new Error(result.message || 'Could not submit your rating. Please try again.');
+    throw new Error(result.message || "Could not submit your rating. Please try again.");
   }
 
   return result;
 };
 
-export const RateEpisode = ({
-  showId,
-  season,
-  episode,
-  onSubmit,
-}: RateEpisodeProps) => {
+export const RateEpisode = ({ showId, season, episode, onSubmit }: RateEpisodeProps) => {
   const [rating, setRating] = useState(5);
-  const { guestSessionId, isLoading: isSessionLoading, error: sessionError, retry } =
-    useGuestSession();
+  const {
+    guestSessionId,
+    isLoading: isSessionLoading,
+    error: sessionError,
+    retry,
+  } = useGuestSession();
   const mutation = useMutation(
     () => submitRating(guestSessionId!, showId, season, episode, rating),
-    { onSuccess: onSubmit }
+    { onSuccess: onSubmit },
   );
   const isComplete = mutation.isSuccess;
   const ratingColor = interpolateRating(normalizer(0, 10)(rating));
@@ -93,7 +92,7 @@ export const RateEpisode = ({
           disabled={isComplete || mutation.isLoading}
           aria-label="Episode rating from 0.5 to 10"
           aria-valuetext={`${rating.toFixed(1)} out of 10`}
-          style={{ '--rating-color': ratingColor } as CSSProperties}
+          style={{ "--rating-color": ratingColor } as CSSProperties}
         />
         <div className="mt-2 flex justify-between text-xs tabular-nums text-slate-500">
           <span>0.5</span>
@@ -106,7 +105,10 @@ export const RateEpisode = ({
       </div>
 
       {sessionError && !guestSessionId && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-300/20 bg-rose-400/[0.08] px-4 py-3 text-sm text-rose-100" role="alert">
+        <div
+          className="flex items-center justify-between gap-3 rounded-xl border border-rose-300/20 bg-rose-400/[0.08] px-4 py-3 text-sm text-rose-100"
+          role="alert"
+        >
           <span>{sessionError}</span>
           <button
             type="button"
@@ -119,15 +121,21 @@ export const RateEpisode = ({
       )}
 
       {mutation.isError && (
-        <p className="rounded-xl border border-rose-300/20 bg-rose-400/[0.08] px-4 py-3 text-sm text-rose-100" role="alert">
+        <p
+          className="rounded-xl border border-rose-300/20 bg-rose-400/[0.08] px-4 py-3 text-sm text-rose-100"
+          role="alert"
+        >
           {mutation.error instanceof Error
             ? mutation.error.message
-            : 'Could not submit your rating. Please try again.'}
+            : "Could not submit your rating. Please try again."}
         </p>
       )}
 
       {isComplete && (
-        <p className="flex items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.08] px-4 py-3 text-sm text-emerald-100" role="status">
+        <p
+          className="flex items-center gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.08] px-4 py-3 text-sm text-emerald-100"
+          role="status"
+        >
           <FaCheck aria-hidden="true" /> Rating submitted to TMDB.
         </p>
       )}
@@ -135,25 +143,27 @@ export const RateEpisode = ({
       <button
         type="button"
         className={cx(
-          'flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-cyan-200/20',
+          "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-cyan-200/20",
           isComplete
-            ? 'cursor-default border border-emerald-300/20 bg-emerald-300/10 text-emerald-100'
-            : 'bg-cyan-200 text-slate-950 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400'
+            ? "cursor-default border border-emerald-300/20 bg-emerald-300/10 text-emerald-100"
+            : "bg-cyan-200 text-slate-950 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400",
         )}
         onClick={() => mutation.mutate()}
-        disabled={isSessionLoading || !guestSessionId || !!sessionError || mutation.isLoading || isComplete}
+        disabled={
+          isSessionLoading || !guestSessionId || !!sessionError || mutation.isLoading || isComplete
+        }
       >
         {isSessionLoading || mutation.isLoading ? (
           <>
             <CgSpinner className="animate-spin text-lg" aria-hidden="true" />
-            {isSessionLoading ? 'Preparing rating…' : 'Submitting…'}
+            {isSessionLoading ? "Preparing rating…" : "Submitting…"}
           </>
         ) : isComplete ? (
           <>
             <FaCheck aria-hidden="true" /> Submitted
           </>
         ) : (
-          'Submit rating'
+          "Submit rating"
         )}
       </button>
       <p className="text-center text-xs leading-5 text-slate-500">

@@ -1,4 +1,4 @@
-import { EpisodeData, SeasonAverageData } from '@/types/searchResult';
+import { EpisodeData, SeasonAverageData } from "@/types/searchResult";
 
 export const getBest =
   <T extends { rating: number }>(type: keyof T) =>
@@ -28,10 +28,10 @@ export const getWorst =
     return data.find((d) => d[type] === number)!;
   };
 
-export const getBestEpisode = getBest<EpisodeData>('episode');
-export const getWorstEpisode = getWorst<EpisodeData>('episode');
-export const getBestSeason = getBest<SeasonAverageData>('season');
-export const getWorstSeason = getWorst<SeasonAverageData>('season');
+export const getBestEpisode = getBest<EpisodeData>("episode");
+export const getWorstEpisode = getWorst<EpisodeData>("episode");
+export const getBestSeason = getBest<SeasonAverageData>("season");
+export const getWorstSeason = getWorst<SeasonAverageData>("season");
 
 export const normalizer = (min: number, max: number) => (value: number) =>
   (value - min) / (max - min);
@@ -40,11 +40,9 @@ export const calculateStandardDeviation = (values: number[]): number => {
   const validValues = values.filter(Number.isFinite);
   if (!validValues.length) return 0;
 
-  const mean =
-    validValues.reduce((total, value) => total + value, 0) / validValues.length;
+  const mean = validValues.reduce((total, value) => total + value, 0) / validValues.length;
   const variance =
-    validValues.reduce((total, value) => total + (value - mean) ** 2, 0) /
-    validValues.length;
+    validValues.reduce((total, value) => total + (value - mean) ** 2, 0) / validValues.length;
 
   return Math.sqrt(variance);
 };

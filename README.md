@@ -25,33 +25,32 @@ writable directory. Use one server/instance per database; do not share the
 SQLite file across hosts or a network filesystem. Back up or delete the volume
 according to the site's privacy and retention policies.
 
-Popularity collection is **disabled by default** until all three environment
-variables are set: `PRIVACY_CONTROLLER` (operator name), `PRIVACY_CONTACT`
-(contact details), and `PRIVACY_POLICY_URL` (an HTTPS URL to the site's
-complete privacy notice). Set them in `.env.prod` for Docker Compose. Review the
-notice and the site's actual deployment with qualified EU privacy counsel
-before enabling the feature; configuration alone does not establish legal
-compliance. The notice should cover the operator, purposes, legal bases, user
-rights, recipients, international transfers, retention and relevant contact
-details. Review server, reverse-proxy, CDN and backup logging/retention too.
+Visitors can separately opt in to browser-only recent shows and aggregate
+popularity counting. Both are off by default. Recent shows are kept
+in local storage on the visitor's device, are not sent to Graph TV, and are
+deleted when that option is turned off or the history is cleared.
 
-Visitors may accept or decline in Privacy settings and can withdraw later.
-Only searches selected after consent are submitted. The server independently
-checks that TMDB reports at least 100 ratings before recording a show. It stores
-the show and a hash of a random browser identifier, not the search text or an IP
-address in this database. Identifiers are pseudonymous, not anonymous. One
-browser counts once per show; identifiers rotate on the next search after seven
-days. The public
-list requires five distinct identifiers in the last seven days and excludes
-records less than 24 hours old. Browser identifiers are only an approximation of
-distinct people; this is not abuse-resistant. Records expire after seven days
-and are removed on requests or hourly while the server is running. Withdrawal
-deletes that browser's records and keeps a hashed revocation marker for seven
-days to prevent an in-flight request from recreating them. If deletion fails,
-the browser retains the identifier for retry and stops collection immediately.
+For popularity counting, an opted-in show selection sends only its numeric show
+ID to the app. The server verifies that TMDB reports at least 1,000 votes and
+then increments a weekly per-show aggregate. It stores no per-selection event,
+browser identifier, cookie, or IP address. Each weekly row contains only the
+show ID, week bucket, total count, and TMDB-provided name, poster path, and
+rating. Counts older than two weeks are deleted. The public list requires at
+least 10 selections for a show in the current week; it does not show exact
+counts and uses small random ordering jitter. This is aggregate storage, not a
+guarantee that network requests are anonymous: the server and hosting, proxy,
+or CDN infrastructure may process or log connection metadata. Review their
+logging and retention settings. On startup, the service drops the former
+browser-linked selection, consent, and revocation tables from the SQLite DB.
+
+`PRIVACY_CONTROLLER`, `PRIVACY_CONTACT`, and `PRIVACY_POLICY_URL` configure the
+operator and privacy-notice link displayed in settings. Set them in `.env.prod`
+for Docker Compose. The API also depends on the TMDB API key. Keep the notice
+accurate for the deployed services and review server, reverse-proxy, CDN and
+backup logging/retention.
 
 Heap and the Cloudflare Web Analytics script have been removed from the app.
 Check whether the hosting/CDN provider injects any analytics independently.
 TMDB provides show data and poster images, and a temporary TMDB guest session
-is used when rating episodes. Recent shows are kept only in the current page
-session. The site remembers a visitor's privacy choice in local storage.
+is used when rating episodes. The site remembers a visitor's privacy choices
+in local storage.

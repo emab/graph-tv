@@ -1,6 +1,6 @@
-import { createPortal } from 'react-dom';
-import { ReactNode, useEffect, useRef } from 'react';
-import { FaTimes } from 'react-icons/fa';
+import { createPortal } from "react-dom";
+import { ReactNode, useEffect, useRef } from "react";
+import { FaTimes } from "react-icons/fa";
 
 type Modal = {
   handleClose?: VoidFunction;
@@ -14,23 +14,23 @@ export const Modal = ({ handleClose, label, children }: Modal) => {
   useEffect(() => {
     const previousOverflow = document.body.style.overflowY;
     const previousFocus = document.activeElement;
-    document.body.style.overflowY = 'hidden';
+    document.body.style.overflowY = "hidden";
     const dialog = dialogRef.current;
     const focusableElements = () =>
       Array.from(
         dialog?.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
-        ) ?? []
+          'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
       );
 
     focusableElements()[0]?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         handleClose?.();
         return;
       }
 
-      if (event.key === 'Tab') {
+      if (event.key === "Tab") {
         const focusable = focusableElements();
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -47,11 +47,11 @@ export const Modal = ({ handleClose, label, children }: Modal) => {
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.body.style.overflowY = previousOverflow;
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown);
       if (previousFocus instanceof HTMLElement) previousFocus.focus();
     };
   }, [handleClose]);
@@ -83,6 +83,6 @@ export const Modal = ({ handleClose, label, children }: Modal) => {
         {children}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
