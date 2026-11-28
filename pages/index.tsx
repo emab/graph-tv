@@ -9,9 +9,8 @@ import { Loading } from '@/components/Loading';
 import { NoData } from '@/NoData';
 import { SelectionInfo } from '@/components/SelectionInfo';
 import { useRouter } from 'next/router';
-import { FaChevronDown } from 'react-icons/fa';
-import cx from 'classnames';
 import { useSearchParams } from '@/hooks/useSearchParams';
+import { calculateStandardDeviation } from '@/utils/dataTools';
 
 const getSeasonData = async (id: number | undefined) => {
   if (typeof id !== 'number') return Promise.resolve(null);
@@ -22,7 +21,6 @@ const getSeasonData = async (id: number | undefined) => {
 export default function Home() {
   const { query, asPath } = useRouter();
   const [selectedShowId, setSelectedShowId] = useState<number>();
-  const [showSearch, setShowSearch] = useState(true);
   const { setParam } = useSearchParams();
 
   useEffect(() => {
@@ -50,7 +48,6 @@ export default function Home() {
       enabled: !!selectedShowId,
       onSuccess: () => {
         selectedShowId && setParam('showId', selectedShowId);
-        setShowSearch(false);
       },
     }
   );
@@ -65,44 +62,30 @@ export default function Home() {
 
   const episodeCount =
     data?.seasonEpisodeRatings.reduce((acc, next) => acc + next.length, 0) ?? 0;
+  const episodeRatings =
+    data?.seasonEpisodeRatings.flatMap((season) =>
+      season.map((episode) => episode.rating)
+    ) ?? [];
+  const ratingDeviation = calculateStandardDeviation(episodeRatings);
 
   return (
     <>
       <div className="min-h-screen overflow-hidden">
         <FloatingLinks />
-        <div
-          className={cx(
-            'relative border-b border-white/[0.06] px-5 pt-8 pb-7 sm:pt-12 sm:pb-10',
-            !showSearch && 'pb-6'
-          )}
-        >
+        <div className="relative border-b border-white/[0.06] px-5 pt-8 pb-7 sm:pt-12 sm:pb-10">
           <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
-            <button
-              className="group flex items-center gap-3 text-left"
-              onClick={() => setShowSearch(!showSearch)}
-              aria-expanded={showSearch}
-            >
+            <div className="flex items-center gap-3 text-left">
               <span className="grid h-10 w-10 place-items-center rounded-xl border border-cyan-200/20 bg-cyan-300/10 text-sm font-bold tracking-tight text-cyan-200 shadow-lg shadow-cyan-950/20">
                 TV
               </span>
-              <span>
-                <span className="block text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                  Graph TV
-                </span>
-              </span>
-              <FaChevronDown
-                className={cx(
-                  'ml-1 text-xs text-slate-500 transition-transform group-hover:text-cyan-200',
-                  showSearch && 'rotate-180'
-                )}
-              />
-            </button>
+              <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                Graph TV
+              </h1>
+            </div>
 
-            {showSearch && (
-              <div className="mt-7 w-full animate-[fade-in_300ms_ease-out]">
-                <Search setSelectedShowId={setSelectedShowId} />
-              </div>
-            )}
+            <div className="mt-7 w-full">
+              <Search setSelectedShowId={setSelectedShowId} />
+            </div>
           </div>
         </div>
         {data && selectedShowId ? (
@@ -110,9 +93,13 @@ export default function Home() {
             <>
               <SelectionInfo
                 selectedName={data.name}
+                overview={data.overview}
+                posterPath={data.posterPath}
                 episodeCount={episodeCount}
                 seasonCount={data.seasonAverageRatings.length}
                 overallRating={data.averageRating}
+                ratingDeviation={ratingDeviation}
+                showId={selectedShowId}
               />
               <GraphDisplay data={data} showId={selectedShowId} />
             </>

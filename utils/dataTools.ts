@@ -36,6 +36,19 @@ export const getWorstSeason = getWorst<SeasonAverageData>('season');
 export const normalizer = (min: number, max: number) => (value: number) =>
   (value - min) / (max - min);
 
+export const calculateStandardDeviation = (values: number[]): number => {
+  const validValues = values.filter(Number.isFinite);
+  if (!validValues.length) return 0;
+
+  const mean =
+    validValues.reduce((total, value) => total + value, 0) / validValues.length;
+  const variance =
+    validValues.reduce((total, value) => total + (value - mean) ** 2, 0) /
+    validValues.length;
+
+  return Math.sqrt(variance);
+};
+
 export const getRatingDomain = (ratings: number[]): [number, number] => {
   const validRatings = ratings
     .filter(Number.isFinite)

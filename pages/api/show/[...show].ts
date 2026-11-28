@@ -6,6 +6,7 @@ import { bufferCount, firstValueFrom, from, mergeMap } from 'rxjs';
 
 type EpisodeData = {
   name: string;
+  overview?: string;
   episode_number: number;
   vote_average: number;
 };
@@ -84,12 +85,15 @@ const handleGetShow = async (
       episode: episode.episode_number,
       rating: episode.vote_average,
       name: episode.name,
+      overview: episode.overview ?? '',
       season: season.season_number,
     }))
   );
 
   res.json({
     name: json.name,
+    overview: json.overview ?? '',
+    posterPath: json.poster_path ?? null,
     averageRating: json.vote_average,
     seasonAverageRatings,
     seasonEpisodeRatings,

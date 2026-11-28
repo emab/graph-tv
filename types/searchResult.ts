@@ -9,6 +9,7 @@ export type SeasonAverageData = { season: number; rating: number };
 
 export type EpisodeData = {
   name: string;
+  overview?: string;
   episode: number;
   rating: number;
   overallEpisode: number;

@@ -4,8 +4,23 @@ import { createLOBF } from '@/utils/createLOBF';
 import { useRouter } from 'next/router';
 import { RateEpisodeState } from '@/components/Graph';
 import { getRatingDomain } from '@/utils/dataTools';
+import { CopyLinkButton } from '@/components/CopyLinkButton';
 
 const margin = { top: 12, right: 18, bottom: 28, left: 42 };
+const seasonColors = [
+  '#38bdf8',
+  '#fb923c',
+  '#a78bfa',
+  '#4ade80',
+  '#f472b6',
+  '#facc15',
+  '#2dd4bf',
+  '#60a5fa',
+  '#fb7185',
+  '#a3e635',
+];
+const getSeasonColor = (season: number) =>
+  seasonColors[(season - 1) % seasonColors.length];
 
 type Data = {
   x: number;
@@ -25,6 +40,8 @@ type AllEpisodeGraphProps = {
   height: number;
   width: number;
   getTooltipHtml: (d: Data) => string;
+  id?: string;
+  shareShowId?: number;
   setShowRatingModal?: Dispatch<
     React.SetStateAction<RateEpisodeState | undefined>
   >;
@@ -38,6 +55,8 @@ export const AllEpisodeGraph = <T,>({
   height,
   width,
   getTooltipHtml,
+  id,
+  shareShowId,
   setShowRatingModal,
   children,
 }: AllEpisodeGraphProps) => {
@@ -98,7 +117,7 @@ export const AllEpisodeGraph = <T,>({
           svg,
           x,
           y,
-          d3.schemePaired[(index + 1) % d3.schemePaired.length],
+          seasonColors[index % seasonColors.length],
           index > 0 ? data[index - 1][data[index - 1].length - 1].x : 0
         );
       });
@@ -124,22 +143,22 @@ export const AllEpisodeGraph = <T,>({
         .data(flattenedData)
         .enter()
         .append('circle')
-        .attr('r', 5)
+        .attr('r', 5.5)
         .attr('cx', (d) => x(d.x) ?? '')
         .attr('cy', (d) => y(d.y))
+        .attr('stroke', '#080e19')
+        .attr('stroke-width', 1.5)
         .style('cursor', 'pointer')
         .attr(
           'fill',
-          (d) => d3.schemePaired[d.extra.season % d3.schemePaired.length]
+          (d) => getSeasonColor(d.extra.season)
         )
         .on('mouseover', function (event, d) {
           d3.select(this).transition().duration(150).attr('r', 8);
           tooltip
             .style(
               'border',
-              `3px solid ${
-                d3.schemePaired[d.extra.season % d3.schemePaired.length]
-              }`
+              `3px solid ${getSeasonColor(d.extra.season)}`
             )
             .transition()
             .duration(200)
@@ -158,7 +177,7 @@ export const AllEpisodeGraph = <T,>({
             .style('z-index', '10');
         })
         .on('mouseout', function () {
-          d3.select(this).transition().duration(200).attr('r', 5);
+          d3.select(this).transition().duration(200).attr('r', 5.5);
           tooltip.transition().duration(500).style('opacity', 0);
         })
         .on('click', function (e, d) {
@@ -192,7 +211,7 @@ export const AllEpisodeGraph = <T,>({
         .text('Rating');
 
       const handleScroll = () => {
-        svg.selectAll('circle').transition().duration(200).attr('r', 5);
+        svg.selectAll('circle').transition().duration(200).attr('r', 5.5);
         tooltip.transition().duration(200).style('opacity', 0);
       };
 
@@ -213,11 +232,27 @@ export const AllEpisodeGraph = <T,>({
   ]);
 
   return (
-    <div className="mb-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/55 pb-0 shadow-xl shadow-black/15 sm:mb-7">
-      {title && (
-        <h2 className="px-5 pt-4 text-center text-lg font-semibold tracking-tight text-white sm:text-xl">
-          {title}
-        </h2>
+    <div
+      id={id}
+      className="mb-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/55 pb-0 shadow-xl shadow-black/15 sm:mb-7"
+    >
+      {(title || (id && shareShowId)) && (
+        <div className="flex min-h-11 items-center justify-between gap-3 px-4 pt-3 sm:px-5">
+          {title ? (
+            <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">
+              {title}
+            </h2>
+          ) : (
+            <span />
+          )}
+          {id && shareShowId && (
+            <CopyLinkButton
+              showId={shareShowId}
+              anchor={id}
+              label="Copy chart link"
+            />
+          )}
+        </div>
       )}
       <svg width={width} height={height} ref={d3Container} className="block max-w-full" />
       <div className="pb-3 text-center text-xs text-slate-500">{xLabel}</div>

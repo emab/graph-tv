@@ -8,6 +8,10 @@ import { AllEpisodeSummary } from '@/components/AllEpisodeSummary';
 import { SeasonSelector } from '@/components/SeasonSelector';
 import { Modal } from '@/components/Modal';
 import { RateEpisode } from './RateEpisode';
+import {
+  EpisodeSearch,
+  EpisodeSearchSelection,
+} from '@/components/EpisodeSearch';
 
 const getGraphWidth = (container: HTMLDivElement): number => {
   const styles = window.getComputedStyle(container);
@@ -20,6 +24,8 @@ const getGraphWidth = (container: HTMLDivElement): number => {
 
 export type Data = {
   name: string;
+  overview?: string;
+  posterPath?: string | null;
   averageRating: number;
   seasonAverageRatings: SeasonAverageData[];
   seasonEpisodeRatings: SeasonEpisodeData[];
@@ -29,6 +35,8 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
   const ref = useRef(null);
   const [graphWidth, setGraphWidth] = useState(0);
   const [showRatingModal, setShowRatingModal] = useState<RateEpisodeState>();
+  const [selectedEpisode, setSelectedEpisode] =
+    useState<EpisodeSearchSelection>();
 
   useEffect(() => {
     const currentRef = ref.current;
@@ -87,7 +95,13 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
           </div>
         </Modal>
       )}
+      <EpisodeSearch
+        seasons={data.seasonEpisodeRatings}
+        onEpisodeSelect={setSelectedEpisode}
+      />
       <AllEpisodeGraph
+        id="all-episodes"
+        shareShowId={showId}
         title=""
         getTooltipHtml={(d) =>
           `<span class='font-bold'>Season ${d.extra.season}</span></br><span class='font-bold'>Episode ${d.extra.actualEpisode}</span></br><span class='font-medium'>${d.extra.name}</span></br><span class='text-neutral-200'>Episode: ${d.x}</span></br><span class='text-neutral-200'>Rating: ${d.y}</span>`
@@ -118,6 +132,8 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
         </h2>
       </div>
       <Graph
+        id="season-averages"
+        shareShowId={showId}
         title=""
         data={
           data.seasonAverageRatings.map((d) => ({
@@ -164,6 +180,12 @@ const GraphDisplay = ({ data, showId }: { data: Data; showId: number }) => {
                 width={graphWidth}
                 height={280}
                 id={`season-${index + 1}`}
+                shareShowId={showId}
+                selectedEpisode={
+                  selectedEpisode?.seasonIndex === index + 1
+                    ? selectedEpisode.episode
+                    : undefined
+                }
                 key={`season-${index + 1}`}
                 setShowRatingModal={setShowRatingModal}
               >
